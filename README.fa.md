@@ -10,6 +10,9 @@
   <a href="https://github.com/mvanhorn/last30days-skill">
     <img src="https://img.shields.io/badge/%231-Repository%20Of%20The%20Day-6f42c1?style=for-the-badge&logo=github&label=GITHUB%20TRENDING" alt="GitHub Trending #1 Repository Of The Day" />
   </a>
+  <a href="https://github.com/mvanhorn/last30days-skill/stargazers">
+    <img src="https://img.shields.io/github/stars/mvanhorn/last30days-skill?style=for-the-badge&logo=github&label=STARS&color=f59e0b" alt="GitHub Stars" />
+  </a>
   <br/>
   <a href="https://trendshift.io/repositories/21997" target="_blank">
     <img src="https://trendshift.io/api/badge/repositories/21997" alt="mvanhorn/last30days-skill | Trendshift" style="width: 250px; height: 55px;" width="250" height="55"/>
@@ -88,6 +91,10 @@ npx skills add mvanhorn/last30days-skill -g
 | **Xiaohongshu (RED)** | سیگنال‌های سبک زندگی، محصول و تولیدکنندگان محتوای چینی. به طور صریح با `--search xhs` فراخوانی می‌شود در صورتی که پلاگین مرورگر ورود به سیستم x-mcp یا سرویس `xiaohongshu-mcp` به صورت محلی در حال اجرا باشد. |
 | **Juejin** | نوشته‌های توسعه‌دهندگان چینی درباره آنچه تازه منتشر شده، رتبه‌بندی‌شده بر اساس لایک، نظر، ذخیره و بازدید. فعال‌سازی اختیاری با `--search juejin` یا `INCLUDE_SOURCES=juejin`. رایگان و بدون کلید API. |
 | **V2EX** | انجمن توسعه‌دهندگان چینی: رشته‌ها و پاسخ‌ها از موضوعات برتر. فعال‌سازی اختیاری با `--search v2ex` یا `INCLUDE_SOURCES=v2ex`. رایگان و بدون کلید API. |
+| **Bilibili** | ویدیوها. فعال‌سازی اختیاری بدون کلید API · `--search bilibili` / `INCLUDE_SOURCES=bilibili` |
+| **Douyin** | ویدیوهای کوتاه از طریق DuckDuckGo و Startpage. فعال‌سازی اختیاری بدون کلید API · `--search douyin` / `INCLUDE_SOURCES=douyin` |
+| **Weibo** | پست‌های کوتاه. فعال‌سازی اختیاری بدون کلید API · `--search weibo` / `INCLUDE_SOURCES=weibo` |
+| **Zhihu** | پرسش‌ها، پاسخ‌ها و مقاله‌ها. فعال‌سازی اختیاری بدون کلید API · `--search zhihu` / `INCLUDE_SOURCES=zhihu` |
 | **Bluesky** | لایه اجتماعی غیرمتمرکز. پست‌های پروتکل AT حاصل از مهاجرت پس از توییتر. |
 | **Perplexity** | سنتز کنترل‌شده Agent API، جایگزین OpenRouter Sonar، ردیف‌های خام Search API و جستجوی عمیق صریح Deep Research. |
 | **DEV Community (dev.to)** | مقالات توسعه‌دهندگان و نظرات برتر از طریق API عمومی و بدون کلید. فعال‌سازی اختیاری با `--devto-tags`، `--search devto` یا `INCLUDE_SOURCES=devto`. |
@@ -298,6 +305,7 @@ ln -s "$(pwd)/last30days-skill/skills/last30days" ~/.claude/skills/last30days
 | YouTube | `brew install yt-dlp` | رایگان |
 | Bluesky | گذرواژه برنامه (App password) از bsky.app | رایگان |
 | TikTok + Instagram + Threads + Pinterest + LinkedIn + نظرات YouTube | کلید ScrapeCreators | ۱۰,۰۰۰ درخواست رایگان، سپس پرداخت به میزان مصرف (PAYG) |
+| Threads | بدون کلید ScrapeCreators · [Chrome / Chromium + (Playwright / `uv`)](CONFIGURATION.md#threads-official-api) · `INCLUDE_SOURCES=threads` | threads.com |
 | LinkedIn (پست‌ها و افراد) + نظرات Amazon (amazon.com) | کلید treg: راه‌اندازی اولیه `treg login --github --source last30days` را پیشنهاد می‌کند | هر فراخوانی از موجودی تیم شما در treg: حدود ۰.۰۰۱ تا ۰.۰۰۴ دلار برای هر جست‌وجوی LinkedIn، ۰.۰۱۳۵ دلار برای هر جست‌وجوی Amazon، ۰.۰۰۰۱۵ دلار برای هر دریافت نظرات |
 | TikTok (و Instagram با پوشش محدود) بدون کلید | `yt-dlp`، وقتی کلید ScrapeCreators تنظیم نشده باشد استفاده می‌شود؛ نتایج کمتر و بدون نظرات | رایگان |
 | Xiaohongshu (RED) | اجرای افزونه ورود به سیستم مرورگر x-mcp یا سرویس `xiaohongshu-mcp` و فعال‌سازی با پرچم `--search xhs` در هر اجرا یا `INCLUDE_SOURCES=xiaohongshu` در `.env`؛ ابزار last30days ابتدا به صورت خودکار `http://localhost:18060` و سپس `http://host.docker.internal:18060` را بررسی می‌کند، یا استفاده از `XIAOHONGSHU_API_BASE` برای آدرس سفارشی | بدون نیاز به کلید API ابزار last30days؛ وابسته به سرویس نشست مرورگر محلی شما |
@@ -389,7 +397,11 @@ skills/last30days/scripts/setup-keychain.sh --delete XAI_API_KEY
 
 **ذخیره‌سازی محلی.** زمانی که `LAST30DAYS_STORE=1` تنظیم شده باشد، یافته‌ها در یک پایگاه داده محلی SQLite به نام `research.db` در داخل دایرکتوری ذخیره‌سازی مؤثر پایدار می‌شوند (پرچم `--save-dir` بر `LAST30DAYS_MEMORY_DIR` اولویت دارد). اگر هیچ دایرکتوری ذخیره‌ای فعال نباشد، پایگاه داده در مسیر `~/.local/share/last30days/research.db` خواهد بود. فعال کردن ذخیره‌سازی پایگاه داده را در یک سرویس راه دور آپلود نمی‌کند. برای جزئیات نگهداری و دستورالعمل‌های پاک‌سازی، از جمله توقف کاربران پایگاه داده قبل از حذف، به [CONFIGURATION.md](CONFIGURATION.md#--store-flag) مراجعه کنید.
 
+**بررسی ستاره GitHub.** اجراهای تعاملی واجد شرایط از اولین اجرا شمارنده محلی را در `~/.config/last30days/star-prompt.json` ثبت می‌کنند. در پنجمین اجرا یا بیشتر طی 2+ روز، اگر `gh` به حساب شخصی `github.com` وارد شده باشد، موتور یک بررسی فقط‌خواندنی `GET /user/starred/mvanhorn/last30days-skill` انجام می‌دهد (هیچ موضوع یا داده پژوهشی ارسال نمی‌شود) تا حساب‌هایی که قبلاً ستاره داده‌اند رد شوند؛ در غیر این صورت فقط یک بار لینک مخزن را نمایش می‌دهد. `--star-repo` فقط پس از تأیید صریح اجرا می‌شود. با `LAST30DAYS_NO_STAR_PROMPT=1`، `DO_NOT_TRACK=1` یا `--dismiss-star-prompt` غیرفعال می‌شود.
+
 ## تاریخچه ستاره‌های گیت‌هاب
+
+اگر `/last30days` در زمان تحقیق شما صرفه‌جویی کرد، <a href="https://github.com/mvanhorn/last30days-skill/stargazers">به مخزن در GitHub ستاره بدهید</a> تا توسعه‌دهندگان دیگر آن را پیدا کنند.
 
 <a href="https://github.com/mvanhorn/last30days-skill/stargazers">
   <picture>

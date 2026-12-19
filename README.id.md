@@ -10,6 +10,9 @@
   <a href="https://github.com/mvanhorn/last30days-skill">
     <img src="https://img.shields.io/badge/%231-Repository%20Of%20The%20Day-6f42c1?style=for-the-badge&logo=github&label=GITHUB%20TRENDING" alt="GitHub Trending #1 Repository Of The Day" />
   </a>
+  <a href="https://github.com/mvanhorn/last30days-skill/stargazers">
+    <img src="https://img.shields.io/github/stars/mvanhorn/last30days-skill?style=for-the-badge&logo=github&label=STARS&color=f59e0b" alt="GitHub Stars" />
+  </a>
   <br/>
   <a href="https://trendshift.io/repositories/21997" target="_blank">
     <img src="https://trendshift.io/api/badge/repositories/21997" alt="mvanhorn/last30days-skill | Trendshift" style="width: 250px; height: 55px;" width="250" height="55"/>
@@ -88,6 +91,10 @@ Jika Anda akan bertemu seorang CEO, sudahkah Anda membaca semua tweet dan transk
 | **Xiaohongshu (RED)** | Sinyal gaya hidup, produk, dan kreator dari Tiongkok. Diminta secara eksplisit dengan `--search xhs` saat plugin browser x-mcp yang sudah login atau layanan `xiaohongshu-mcp` berjalan secara lokal. |
 | **Juejin** | Tulisan developer Tiongkok tentang apa yang baru dirilis, diurutkan berdasarkan like, komentar, simpanan, dan view. Opt-in dengan `--search juejin` atau `INCLUDE_SOURCES=juejin`. Gratis, tanpa API key. |
 | **V2EX** | Forum developer Tiongkok: thread dan balasan dari topik-topik teratas. Opt-in dengan `--search v2ex` atau `INCLUDE_SOURCES=v2ex`. Gratis, tanpa API key. |
+| **Bilibili** | Video. Aktivasi opsional tanpa kunci API · `--search bilibili` / `INCLUDE_SOURCES=bilibili` |
+| **Douyin** | Video pendek lewat DuckDuckGo dan Startpage. Aktivasi opsional tanpa kunci API · `--search douyin` / `INCLUDE_SOURCES=douyin` |
+| **Weibo** | Kiriman mikroblog. Aktivasi opsional tanpa kunci API · `--search weibo` / `INCLUDE_SOURCES=weibo` |
+| **Zhihu** | Pertanyaan, jawaban, dan artikel. Aktivasi opsional tanpa kunci API · `--search zhihu` / `INCLUDE_SOURCES=zhihu` |
 | **Bluesky** | Lapisan sosial terdesentralisasi. Post AT Protocol dari migrasi pasca-Twitter. |
 | **Perplexity** | Sintesis Agent API yang terkontrol, fallback OpenRouter Sonar, baris mentah Search API, dan Deep Research yang eksplisit. |
 | **DEV Community (dev.to)** | Artikel developer dan komentar teratas lewat API publik tanpa key. Opt-in dengan `--devto-tags`, `--search devto`, atau `INCLUDE_SOURCES=devto`. |
@@ -298,6 +305,7 @@ Platform-platform ini tidak saling terhubung. X tidak tahu apa pendapat Reddit. 
 | YouTube | `brew install yt-dlp` | Gratis |
 | Bluesky | App password dari bsky.app | Gratis |
 | TikTok + Instagram + Threads + Pinterest + LinkedIn + komentar YouTube | Key ScrapeCreators | 10.000 panggilan gratis, lalu PAYG |
+| Threads | Tanpa kunci ScrapeCreators · [Chrome / Chromium + (Playwright / `uv`)](CONFIGURATION.md#threads-official-api) · `INCLUDE_SOURCES=threads` | threads.com |
 | LinkedIn (post dan orang) + ulasan Amazon (amazon.com) | Key treg: setup pertama menawarkan `treg login --github --source last30days` | Ditagih per panggilan ke saldo tim treg Anda: sekitar $0.001-0.004 per pencarian LinkedIn, $0.0135 per pencarian Amazon, $0.00015 per pengambilan ulasan |
 | TikTok (dan Instagram, sebisanya) tanpa key | `yt-dlp`, digunakan jika key ScrapeCreators tidak diatur; hasil lebih sedikit, tanpa komentar | Gratis |
 | Xiaohongshu (RED) | Jalankan plugin browser x-mcp yang sudah login atau layanan `xiaohongshu-mcp` dan opt-in dengan `--search xhs` per run atau `INCLUDE_SOURCES=xiaohongshu` di `.env`; last30days otomatis memeriksa `http://localhost:18060` lalu `http://host.docker.internal:18060`, atau gunakan `XIAOHONGSHU_API_BASE` untuk URL kustom | Tanpa API key last30days; bergantung pada layanan sesi browser lokal Anda |
@@ -389,7 +397,11 @@ Secara default skill berjalan sepenuhnya di mesin Anda — tidak ada data yang k
 
 **Store lokal.** Jika `LAST30DAYS_STORE=1` diatur, temuan disimpan ke database SQLite lokal bernama `research.db` di dalam direktori penyimpanan yang berlaku (`--save-dir` lebih diutamakan daripada `LAST30DAYS_MEMORY_DIR`). Jika tidak ada direktori penyimpanan yang berlaku, database-nya adalah `~/.local/share/last30days/research.db`. Mengaktifkan store tidak mengunggah database-nya ke layanan remote. Lihat [CONFIGURATION.md](CONFIGURATION.md#--store-flag) untuk detail retensi dan instruksi penghapusan, termasuk menghentikan pengguna database sebelum penghapusan.
 
+**Pemeriksaan bintang GitHub.** Eksekusi interaktif yang memenuhi syarat mencatat penghitung lokal di `~/.config/last30days/star-prompt.json` sejak eksekusi pertama. Pada eksekusi ke-5+ selama 2+ hari, jika `gh` masuk ke akun `github.com` pribadi, engine menjalankan satu pemeriksaan baca-saja `GET /user/starred/mvanhorn/last30days-skill` (tanpa mengirim topik atau data) untuk melewati akun yang sudah memberi bintang; jika tidak, menampilkan tautan repo satu kali. `--star-repo` hanya berjalan setelah konfirmasi eksplisit. Setel `LAST30DAYS_NO_STAR_PROMPT=1`, `DO_NOT_TRACK=1`, atau jalankan `--dismiss-star-prompt` untuk menonaktifkan.
+
 ## Star History
+
+Jika `/last30days` menghemat waktu riset Anda, <a href="https://github.com/mvanhorn/last30days-skill/stargazers">beri bintang di GitHub</a> agar developer lain ikut menemukannya.
 
 <a href="https://github.com/mvanhorn/last30days-skill/stargazers">
   <picture>

@@ -10,6 +10,9 @@ English | [Français](README.fr.md) | [Deutsch](README.de.md) | [Español](READM
   <a href="https://github.com/mvanhorn/last30days-skill">
     <img src="https://img.shields.io/badge/%231-Repository%20Of%20The%20Day-6f42c1?style=for-the-badge&logo=github&label=GITHUB%20TRENDING" alt="GitHub Trending #1 Repository Of The Day" />
   </a>
+  <a href="https://github.com/mvanhorn/last30days-skill/stargazers">
+    <img src="https://img.shields.io/github/stars/mvanhorn/last30days-skill?style=for-the-badge&logo=github&label=STARS&color=f59e0b" alt="GitHub Stars" />
+  </a>
   <br/>
   <a href="https://trendshift.io/repositories/21997" target="_blank">
     <img src="https://trendshift.io/api/badge/repositories/21997" alt="mvanhorn/last30days-skill | Trendshift" style="width: 250px; height: 55px;" width="250" height="55"/>
@@ -88,6 +91,10 @@ If you're meeting with a CEO, have you read all their tweets and YouTube transcr
 | **Xiaohongshu (RED)** | Chinese lifestyle, product, and creator signals. Requested explicitly with `--search xhs` when a logged-in x-mcp browser plugin or `xiaohongshu-mcp` service is running locally. |
 | **Juejin** | Chinese developer write-ups on what just shipped, ranked by likes, comments, saves, and views. Opt in with `--search juejin` or `INCLUDE_SOURCES=juejin`. Free, no API key. |
 | **V2EX** | The Chinese developer forum: threads and replies from the top topics. Opt in with `--search v2ex` or `INCLUDE_SOURCES=v2ex`. Free, no API key. |
+| **Bilibili** | Videos. Opt in without an API key · `--search bilibili` / `INCLUDE_SOURCES=bilibili` |
+| **Douyin** | Short videos via DuckDuckGo and Startpage. Opt in without an API key · `--search douyin` / `INCLUDE_SOURCES=douyin` |
+| **Weibo** | Microblog posts. Opt in without an API key · `--search weibo` / `INCLUDE_SOURCES=weibo` |
+| **Zhihu** | Questions, answers, and articles. Opt in without an API key · `--search zhihu` / `INCLUDE_SOURCES=zhihu` |
 | **Bluesky** | The decentralized social layer. AT Protocol posts from the post-Twitter migration. |
 | **Perplexity** | Controlled Agent API synthesis, OpenRouter Sonar fallback, raw Search API rows, and explicit Deep Research. |
 | **DEV Community (dev.to)** | Developer articles and top comments through the public, keyless API. Opt in with `--devto-tags`, `--search devto`, or `INCLUDE_SOURCES=devto`. |
@@ -302,6 +309,7 @@ These platforms don't have relationships with each other. X doesn't know what Re
 | YouTube | `brew install yt-dlp` | Free |
 | Bluesky | App password from bsky.app | Free |
 | TikTok + Instagram + Threads + Pinterest + LinkedIn + YouTube comments | ScrapeCreators key | 10,000 free calls, then PAYG |
+| Threads | Without a ScrapeCreators key · [Chrome / Chromium + (Playwright / `uv`)](CONFIGURATION.md#threads-official-api) · `INCLUDE_SOURCES=threads` | threads.com |
 | LinkedIn (posts and people) + Amazon reviews (amazon.com) | A treg key: first-run setup offers `treg login --github --source last30days` | Billed per call to your treg team balance: about $0.001-0.004 per LinkedIn lookup or search, $0.0135 per Amazon search, $0.00015 per review pull |
 | TikTok (and Instagram, best effort) without a key | `yt-dlp`, used when no ScrapeCreators key is set; fewer results, no comments | Free |
 | Xiaohongshu (RED) | Run a logged-in x-mcp browser plugin or `xiaohongshu-mcp` service and opt in with `--search xhs` per run or `INCLUDE_SOURCES=xiaohongshu` in `.env`; last30days auto-probes `http://localhost:18060` then `http://host.docker.internal:18060`, or use `XIAOHONGSHU_API_BASE` for a custom URL | No last30days API key; depends on your local browser-session service |
@@ -393,7 +401,11 @@ By default the skill runs entirely on your machine — no data leaves except to 
 
 **Local store.** When `LAST30DAYS_STORE=1` is set, findings are persisted to a local SQLite database named `research.db` inside the effective save directory (`--save-dir` takes precedence over `LAST30DAYS_MEMORY_DIR`). If no save directory is in effect, the database is `~/.local/share/last30days/research.db`. Enabling the store does not upload its database to a remote service. See [CONFIGURATION.md](CONFIGURATION.md#--store-flag) for retention details and purge instructions, including stopping database users before deletion.
 
+**GitHub star check.** Qualifying interactive runs track a local counter in `~/.config/last30days/star-prompt.json` from the first run. On the 5th+ run across 2+ days, if `gh` is signed into a personal `github.com` account, the engine runs one read-only `GET /user/starred/mvanhorn/last30days-skill` check (no topic or research data is sent) to skip accounts that already starred; otherwise it falls back to a one-time repo link. Starring via `--star-repo` runs only after explicit confirmation. Set `LAST30DAYS_NO_STAR_PROMPT=1`, `DO_NOT_TRACK=1`, or run `--dismiss-star-prompt` to disable.
+
 ## Star History
+
+If `/last30days` saved you research time, <a href="https://github.com/mvanhorn/last30days-skill/stargazers">star the repo on GitHub</a> to help other builders find it.
 
 <a href="https://github.com/mvanhorn/last30days-skill/stargazers">
   <picture>

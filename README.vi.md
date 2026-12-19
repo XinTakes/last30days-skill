@@ -10,6 +10,9 @@
   <a href="https://github.com/mvanhorn/last30days-skill">
     <img src="https://img.shields.io/badge/%231-Repository%20Of%20The%20Day-6f42c1?style=for-the-badge&logo=github&label=GITHUB%20TRENDING" alt="GitHub Trending #1 Repository Of The Day" />
   </a>
+  <a href="https://github.com/mvanhorn/last30days-skill/stargazers">
+    <img src="https://img.shields.io/github/stars/mvanhorn/last30days-skill?style=for-the-badge&logo=github&label=STARS&color=f59e0b" alt="GitHub Stars" />
+  </a>
   <br/>
   <a href="https://trendshift.io/repositories/21997" target="_blank">
     <img src="https://trendshift.io/api/badge/repositories/21997" alt="mvanhorn/last30days-skill | Trendshift" style="width: 250px; height: 55px;" width="250" height="55"/>
@@ -88,6 +91,10 @@ Nếu bạn sắp gặp một CEO, bạn đã đọc hết tweet và bản ghi c
 | **Xiaohongshu (RED)** | Tín hiệu lối sống, sản phẩm và nhà sáng tạo của Trung Quốc. Yêu cầu rõ ràng bằng `--search xhs` khi một plugin trình duyệt x-mcp đã đăng nhập hoặc dịch vụ `xiaohongshu-mcp` đang chạy cục bộ. |
 | **Juejin** | Bài viết của lập trình viên Trung Quốc về những gì vừa ra mắt, xếp hạng theo lượt thích, bình luận, lưu và xem. Chọn tham gia bằng `--search juejin` hoặc `INCLUDE_SOURCES=juejin`. Miễn phí, không cần khóa API. |
 | **V2EX** | Diễn đàn lập trình viên Trung Quốc: chủ đề và phản hồi từ các mục nổi bật. Chọn tham gia bằng `--search v2ex` hoặc `INCLUDE_SOURCES=v2ex`. Miễn phí, không cần khóa API. |
+| **Bilibili** | Video. Tùy chọn bật mà không cần khóa API · `--search bilibili` / `INCLUDE_SOURCES=bilibili` |
+| **Douyin** | Video ngắn qua DuckDuckGo và Startpage. Tùy chọn bật mà không cần khóa API · `--search douyin` / `INCLUDE_SOURCES=douyin` |
+| **Weibo** | Bài đăng ngắn. Tùy chọn bật mà không cần khóa API · `--search weibo` / `INCLUDE_SOURCES=weibo` |
+| **Zhihu** | Câu hỏi, câu trả lời và bài viết. Tùy chọn bật mà không cần khóa API · `--search zhihu` / `INCLUDE_SOURCES=zhihu` |
 | **Bluesky** | Lớp mạng xã hội phi tập trung. Các bài đăng AT Protocol từ làn sóng rời Twitter. |
 | **Perplexity** | Tổng hợp Agent API có kiểm soát, dự phòng OpenRouter Sonar, các hàng Search API thô, và Deep Research tường minh. |
 | **DEV Community (dev.to)** | Bài viết của lập trình viên và bình luận hàng đầu qua API công khai, không cần khóa. Chọn tham gia bằng `--devto-tags`, `--search devto`, hoặc `INCLUDE_SOURCES=devto`. |
@@ -302,6 +309,7 @@ Các nền tảng này không có quan hệ với nhau. X không biết Reddit n
 | YouTube | `brew install yt-dlp` | Miễn phí |
 | Bluesky | Mật khẩu ứng dụng từ bsky.app | Miễn phí |
 | TikTok + Instagram + Threads + Pinterest + LinkedIn + bình luận YouTube | Khóa ScrapeCreators | 10.000 cuộc gọi miễn phí, sau đó PAYG |
+| Threads | Không có khóa ScrapeCreators · [Chrome / Chromium + (Playwright / `uv`)](CONFIGURATION.md#threads-official-api) · `INCLUDE_SOURCES=threads` | threads.com |
 | LinkedIn (bài đăng và người) + đánh giá Amazon (amazon.com) | Một khóa treg: bước thiết lập đầu tiên đề xuất `treg login --github --source last30days` | Tính theo lệnh gọi vào số dư nhóm treg: khoảng $0.001-0.004 mỗi lần tra cứu LinkedIn, $0.0135 mỗi lần tìm Amazon, $0.00015 mỗi lần lấy đánh giá |
 | TikTok (và Instagram, tối đa khả năng) không cần khóa | `yt-dlp`, dùng khi không có khóa ScrapeCreators (`INCLUDE_SOURCES=tiktok,instagram`) | Miễn phí |
 | Xiaohongshu (RED) | Chạy một plugin trình duyệt x-mcp đã đăng nhập hoặc dịch vụ `xiaohongshu-mcp` và chọn tham gia bằng `--search xhs` mỗi lượt chạy hoặc `INCLUDE_SOURCES=xiaohongshu` trong `.env`; last30days tự thăm dò `http://localhost:18060` rồi `http://host.docker.internal:18060`, hoặc dùng `XIAOHONGSHU_API_BASE` cho một URL tùy chỉnh | Không cần API key của last30days; phụ thuộc vào dịch vụ phiên trình duyệt cục bộ của bạn |
@@ -393,13 +401,17 @@ Theo mặc định skill chạy hoàn toàn trên máy của bạn — không d�
 
 **Kho lưu cục bộ.** Khi `LAST30DAYS_STORE=1` được đặt, các phát hiện được lưu vào một cơ sở dữ liệu SQLite cục bộ tên `research.db` bên trong thư mục lưu hiệu lực (`--save-dir` được ưu tiên hơn `LAST30DAYS_MEMORY_DIR`). Nếu không có thư mục lưu nào hiệu lực, cơ sở dữ liệu là `~/.local/share/last30days/research.db`. Bật store không tải cơ sở dữ liệu của nó lên một dịch vụ từ xa. Xem [CONFIGURATION.md](CONFIGURATION.md#--store-flag) để biết chi tiết lưu giữ và hướng dẫn xóa, bao gồm dừng người dùng cơ sở dữ liệu trước khi xóa.
 
+**Kiểm tra star GitHub.** Các lượt chạy tương tác hợp lệ lưu bộ đếm cục bộ trong `~/.config/last30days/star-prompt.json` ngay từ lượt đầu tiên. Từ lượt thứ 5 trở lên trong 2+ ngày, nếu `gh` đã đăng nhập tài khoản `github.com` cá nhân, engine chạy một lần kiểm tra chỉ đọc `GET /user/starred/mvanhorn/last30days-skill` (không gửi chủ đề hay dữ liệu) để bỏ qua tài khoản đã gắn sao; nếu không sẽ hiện liên kết kho một lần. `--star-repo` chỉ chạy khi bạn đồng ý rõ ràng. Đặt `LAST30DAYS_NO_STAR_PROMPT=1`, `DO_NOT_TRACK=1` hoặc chạy `--dismiss-star-prompt` để tắt.
+
 ## Lịch sử Star
 
-<a href="https://star-history.dera.page/#mvanhorn/last30days-skill&Date">
+Nếu `/last30days` giúp bạn tiết kiệm thời gian nghiên cứu, hãy <a href="https://github.com/mvanhorn/last30days-skill/stargazers">gắn sao trên GitHub</a> để giúp các lập trình viên khác biết tới dự án.
+
+<a href="https://github.com/mvanhorn/last30days-skill/stargazers">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://star-history.dera.page/svg?repos=mvanhorn/last30days-skill&type=Date&theme=dark" />
-    <source media="(prefers-color-scheme: light)" srcset="https://star-history.dera.page/svg?repos=mvanhorn/last30days-skill&type=Date" />
-    <img alt="Star History Chart" src="https://star-history.dera.page/svg?repos=mvanhorn/last30days-skill&type=Date" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/mvanhorn/last30days-skill/star-history-assets/star-history-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/mvanhorn/last30days-skill/star-history-assets/star-history-light.svg" />
+    <img alt="Star History Chart" src="https://raw.githubusercontent.com/mvanhorn/last30days-skill/star-history-assets/star-history-light.svg" />
   </picture>
 </a>
 

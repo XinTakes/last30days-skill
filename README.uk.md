@@ -10,6 +10,9 @@
   <a href="https://github.com/mvanhorn/last30days-skill">
     <img src="https://img.shields.io/badge/%231-Repository%20Of%20The%20Day-6f42c1?style=for-the-badge&logo=github&label=GITHUB%20TRENDING" alt="GitHub Trending: репозиторій дня №1" />
   </a>
+  <a href="https://github.com/mvanhorn/last30days-skill/stargazers">
+    <img src="https://img.shields.io/github/stars/mvanhorn/last30days-skill?style=for-the-badge&logo=github&label=STARS&color=f59e0b" alt="GitHub Stars" />
+  </a>
   <br/>
   <a href="https://trendshift.io/repositories/21997" target="_blank">
     <img src="https://trendshift.io/api/badge/repositories/21997" alt="mvanhorn/last30days-skill | Trendshift" style="width: 250px; height: 55px;" width="250" height="55"/>
@@ -88,6 +91,10 @@ Google агрегує редакторів. /last30days шукає серед л
 | **Xiaohongshu (RED)** | Китайські сигнали про стиль життя, продукти та авторів. Запитується явно через `--search xhs`, коли локально працює залогінений браузерний плагін x-mcp або сервіс `xiaohongshu-mcp`. |
 | **Juejin** | Статті китайських розробників про щойно випущене, відсортовані за лайками, коментарями, збереженнями та переглядами. Підключається через `--search juejin` або `INCLUDE_SOURCES=juejin`. Безплатно, без API-ключа. |
 | **V2EX** | Китайський форум розробників: треди та відповіді з топових тем. Підключається через `--search v2ex` або `INCLUDE_SOURCES=v2ex`. Безплатно, без API-ключа. |
+| **Bilibili** | Відео. Увімкнення за бажанням без ключа API · `--search bilibili` / `INCLUDE_SOURCES=bilibili` |
+| **Douyin** | Короткі відео через DuckDuckGo і Startpage. Увімкнення за бажанням без ключа API · `--search douyin` / `INCLUDE_SOURCES=douyin` |
+| **Weibo** | Дописи в мікроблогах. Увімкнення за бажанням без ключа API · `--search weibo` / `INCLUDE_SOURCES=weibo` |
+| **Zhihu** | Запитання, відповіді та статті. Увімкнення за бажанням без ключа API · `--search zhihu` / `INCLUDE_SOURCES=zhihu` |
 | **Bluesky** | Децентралізований соціальний шар. Пости в AT Protocol після міграції з Twitter. |
 | **Perplexity** | Керований синтез через Agent API, резервний OpenRouter Sonar, сирі рядки Search API та явний Deep Research. |
 | **DEV Community (dev.to)** | Статті розробників і топкоментарі через публічний API без ключа. Підключається через `--devto-tags`, `--search devto` або `INCLUDE_SOURCES=devto`. |
@@ -298,6 +305,7 @@ Reddit (із коментарями), Hacker News, Polymarket і GitHub прац
 | YouTube | `brew install yt-dlp` | Безплатно |
 | Bluesky | Пароль застосунку з bsky.app | Безплатно |
 | TikTok + Instagram + Threads + Pinterest + LinkedIn + коментарі YouTube | Ключ ScrapeCreators | 10 000 безплатних викликів, далі PAYG |
+| Threads | Без ключа ScrapeCreators · [Chrome / Chromium + (Playwright / `uv`)](CONFIGURATION.md#threads-official-api) · `INCLUDE_SOURCES=threads` | threads.com |
 | LinkedIn (пости й люди) + відгуки Amazon (amazon.com) | Ключ treg: початкове налаштування пропонує `treg login --github --source last30days` | Оплата за виклик із балансу команди в treg: близько $0.001-0.004 за пошук у LinkedIn, $0.0135 за пошук на Amazon, $0.00015 за завантаження відгуків |
 | TikTok (і Instagram, best effort) без ключа | `yt-dlp`, використовується, коли ключ ScrapeCreators не заданий; менше результатів, без коментарів | Безплатно |
 | Xiaohongshu (RED) | Запустіть залогінений браузерний плагін x-mcp або сервіс `xiaohongshu-mcp` і увімкніть через `--search xhs` для запуску або `INCLUDE_SOURCES=xiaohongshu` у `.env`; last30days автоматично перевіряє `http://localhost:18060`, потім `http://host.docker.internal:18060`, або задайте власний URL через `XIAOHONGSHU_API_BASE` | API-ключ last30days не потрібен; залежить від вашого локального сервісу браузерної сесії |
@@ -389,7 +397,11 @@ skills/last30days/scripts/setup-keychain.sh --delete XAI_API_KEY
 
 **Локальне сховище.** Коли задано `LAST30DAYS_STORE=1`, знахідки зберігаються в локальну базу даних SQLite з назвою `research.db` у чинній директорії збереження (`--save-dir` має пріоритет над `LAST30DAYS_MEMORY_DIR`). Якщо директорію збереження не задано, база розміщується в `~/.local/share/last30days/research.db`. Увімкнення сховища не завантажує базу даних на жоден віддалений сервіс. Дивіться [CONFIGURATION.md](CONFIGURATION.md#--store-flag) щодо терміну зберігання та інструкцій з очищення, включно із зупинкою процесів, що використовують базу, перед видаленням.
 
+**Перевірка зірки на GitHub.** Відповідні інтерактивні запуски ведуть локальний лічильник у `~/.config/last30days/star-prompt.json` починаючи з першого запуску. На 5-му та наступних запусках за 2+ дні, якщо `gh` авторизовано в особистому акаунті `github.com`, рушій виконує один запит лише на читання `GET /user/starred/mvanhorn/last30days-skill` (тема й дані не надсилаються), щоб пропустити тих, хто вже поставив зірку; інакше показує посилання один раз. `--star-repo` запускається лише після явної згоди. Вимикається через `LAST30DAYS_NO_STAR_PROMPT=1`, `DO_NOT_TRACK=1` або `--dismiss-star-prompt`.
+
 ## Star History
+
+Якщо `/last30days` заощадив вам час на дослідження, <a href="https://github.com/mvanhorn/last30days-skill/stargazers">поставте зірку на GitHub</a>, щоб інші розробники знайшли проєкт.
 
 <a href="https://github.com/mvanhorn/last30days-skill/stargazers">
   <picture>

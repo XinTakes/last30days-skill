@@ -98,6 +98,7 @@ def test_annotate_stream_differential_parity(monkeypatch):
     sources = [
         "reddit", "x", "youtube", "tiktok", "instagram", "hackernews",
         "github", "digg", "polymarket", "amazon", "jobs", "grounding",
+        "fxmacrodata",
     ]
     base_items: list[schema.SourceItem] = []
     for i, src in enumerate(sources * 3):
@@ -655,6 +656,30 @@ def test_library_sync_rust_preserves_distinct_topics_sharing_slug(tmp_path: Path
 
 
 @requires_rust
+def test_trendshift_signal_parity(monkeypatch):
+    items = [
+        schema.SourceItem(
+            item_id=f"ts-{rank}", source="trendshift", title="example/rocket",
+            body="Rocket", url=f"https://trendshift.io/repositories/{rank}",
+            published_at="2026-11-25", engagement={"rank": rank},
+        )
+        for rank in (1, 50)
+    ]
+    monkeypatch.setenv("LAST30DAYS_ENGINE", "python")
+    expected = signals.annotate_stream(items, "rocket", "balanced_recent", reference_date="2026-11-26")
+    monkeypatch.setenv("LAST30DAYS_ENGINE", "rust")
+    actual = rust_accel.annotate_stream(
+        [signals._item_to_rust_signal(item) for item in items],
+        "rocket", "balanced_recent", "2026-11-26", 30,
+    )
+    assert actual is not None
+    for result, item in zip(actual, expected, strict=True):
+        assert result["source_quality"] == item.source_quality == 0.7
+        assert result["engagement_score"] is item.engagement_score is None
+        assert result["local_rank_score"] == pytest.approx(item.local_rank_score, abs=1e-9)
+
+
+@requires_rust
 def test_v2ex_signal_parity(monkeypatch):
     items_py = [
         schema.SourceItem(
@@ -702,6 +727,36 @@ def test_juejin_signal_parity(monkeypatch):
     assert rs_res[0].source_quality == pytest.approx(py_res[0].source_quality, abs=1e-9)
     assert rs_res[0].engagement_score == py_res[0].engagement_score
     assert rs_res[0].local_rank_score == pytest.approx(py_res[0].local_rank_score, abs=1e-9)
+
+
+@requires_rust
+@pytest.mark.parametrize("source", ["bilibili", "douyin", "weibo", "zhihu"])
+def test_regional_signal_parity(monkeypatch, source):
+    items = [
+        schema.SourceItem(
+            item_id=f"{source}-{index}", source=source, title="Rust async runtime",
+            body="Comparing Tokio and smol.", url=f"https://example.org/{index}",
+            published_at="2026-11-25", engagement=engagement,
+        )
+        for index, engagement in enumerate([
+            {}, {"likes": 83}, {"comments": 1024}, {"views": 20000}, {"favorites": 128},
+            {"likes": 120, "comments": 6, "views": 9300, "favorites": 14},
+        ])
+    ]
+    query, mode, day = "Rust async runtime", "balanced_recent", "2026-11-26"
+    monkeypatch.setenv("LAST30DAYS_ENGINE", "python")
+    signals.annotate_stream(items, query, mode, reference_date=day)
+    monkeypatch.setenv("LAST30DAYS_ENGINE", "rust")
+    native = rust_accel.annotate_stream(
+        [signals._item_to_rust_signal(item) for item in items], query, mode, day, 30
+    )
+    assert native is not None
+    assert sorted(row["index"] for row in native) == list(range(len(items)))
+    for row in native:
+        expected = items[row["index"]]
+        assert row["source_quality"] == pytest.approx(expected.source_quality, abs=1e-9)
+        assert row["engagement_score"] == expected.engagement_score
+        assert row["local_rank_score"] == pytest.approx(expected.local_rank_score, abs=1e-9)
 
 
 def test_setup_status_and_doctor_render_rust_core(monkeypatch):
@@ -859,3 +914,80 @@ def test_preflight_discloses_native_core_auto_install_when_missing(tmp_path: Pat
     assert cli.main() == 0
     py_payload = json.loads(capsys.readouterr().out)
     assert not any(w.get("kind") == "native_core_on_first_run" for w in py_payload["conditional_writes"])
+
+
+def test_shutdown_kills_worker_without_deadlocking_when_lock_held(monkeypatch):
+    import threading
+
+    rust_accel.shutdown()
+    fake_proc = mock.MagicMock()
+    terminated: list[tuple[object, bool]] = []
+    monkeypatch.setattr(
+        rust_accel._POOL,
+        "_terminate_proc",
+        lambda proc, *, force=False: terminated.append((proc, force)),
+    )
+
+    locked = threading.Event()
+    release = threading.Event()
+
+    def hold_lock() -> None:
+        with rust_accel._POOL._lock:
+            locked.set()
+            release.wait(timeout=5.0)
+
+    rust_accel._POOL._proc = fake_proc
+    holder = threading.Thread(target=hold_lock)
+    holder.start()
+    try:
+        assert locked.wait(timeout=2.0)
+        start = time.monotonic()
+        rust_accel.shutdown()
+        elapsed = time.monotonic() - start
+        assert elapsed < 1.5
+        assert terminated == [(fake_proc, True)]
+    finally:
+        release.set()
+        holder.join(timeout=2.0)
+        rust_accel._POOL._proc = None
+
+
+def test_ensure_started_locked_drops_parent_handle_after_fork_without_terminating(monkeypatch):
+    import subprocess
+
+    pool = rust_accel._WorkerPool()
+    parent_proc = mock.MagicMock()
+    parent_pid = pool._pid
+    pool._proc = parent_proc
+    pool._bin_path = "/fake/last30days-core"
+    pool._disabled_for_bin = "/fake/last30days-core"
+    pool._verified_bin = "/fake/last30days-core"
+    pool._last_error = "stale"
+    pool._read_buf.extend(b"buffered")
+
+    terminated: list[object] = []
+    monkeypatch.setattr(
+        pool,
+        "_terminate_proc",
+        lambda proc, *, force=False: terminated.append(proc),
+    )
+    monkeypatch.setattr(os, "getpid", lambda: parent_pid + 1)
+    monkeypatch.setattr(
+        subprocess,
+        "Popen",
+        mock.MagicMock(side_effect=RuntimeError("stop-before-spawn")),
+    )
+
+    with pytest.raises(RuntimeError, match="stop-before-spawn"):
+        pool._ensure_started_locked("/fake/last30days-core", timeout=1.0)
+
+    assert parent_proc not in terminated
+    parent_proc.terminate.assert_not_called()
+    parent_proc.kill.assert_not_called()
+    assert pool._proc is None
+    assert pool._pid == parent_pid + 1
+    assert pool._bin_path is None
+    assert pool._disabled_for_bin is None
+    assert pool._verified_bin is None
+    assert pool._last_error is None
+    assert pool._read_buf == bytearray()

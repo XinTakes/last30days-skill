@@ -10,6 +10,9 @@
   <a href="https://github.com/mvanhorn/last30days-skill">
     <img src="https://img.shields.io/badge/%231-Repository%20Of%20The%20Day-6f42c1?style=for-the-badge&logo=github&label=GITHUB%20TRENDING" alt="GitHub Trending #1 Repository Of The Day" />
   </a>
+  <a href="https://github.com/mvanhorn/last30days-skill/stargazers">
+    <img src="https://img.shields.io/github/stars/mvanhorn/last30days-skill?style=for-the-badge&logo=github&label=STARS&color=f59e0b" alt="GitHub Stars" />
+  </a>
   <br/>
   <a href="https://trendshift.io/repositories/21997" target="_blank">
     <img src="https://trendshift.io/api/badge/repositories/21997" alt="mvanhorn/last30days-skill | Trendshift" style="width: 250px; height: 55px;" width="250" height="55"/>
@@ -88,6 +91,10 @@ Si te vas a reunir con un CEO, ¿te has leído todos sus tuits y todas sus trans
 | **Xiaohongshu (RED)** | Señales chinas sobre estilo de vida, productos y creadores. Se pide de forma explícita con `--search xhs` cuando tienes corriendo en local un plugin de navegador x-mcp con sesión iniciada o un servicio `xiaohongshu-mcp`. |
 | **Juejin** | Artículos de desarrolladores chinos sobre lo que acaba de salir, ordenados por likes, comentarios, guardados y vistas. Actívalo con `--search juejin` o `INCLUDE_SOURCES=juejin`. Gratis, sin clave de API. |
 | **V2EX** | El foro de desarrolladores chino: hilos y respuestas de los temas principales. Actívalo con `--search v2ex` o `INCLUDE_SOURCES=v2ex`. Gratis, sin clave de API. |
+| **Bilibili** | Vídeos. Activación opcional sin clave de API · `--search bilibili` / `INCLUDE_SOURCES=bilibili` |
+| **Douyin** | Vídeos cortos vía DuckDuckGo y Startpage. Activación opcional sin clave de API · `--search douyin` / `INCLUDE_SOURCES=douyin` |
+| **Weibo** | Publicaciones breves. Activación opcional sin clave de API · `--search weibo` / `INCLUDE_SOURCES=weibo` |
+| **Zhihu** | Preguntas, respuestas y artículos. Activación opcional sin clave de API · `--search zhihu` / `INCLUDE_SOURCES=zhihu` |
 | **Bluesky** | La capa social descentralizada. Publicaciones de AT Protocol surgidas de la migración posterior a Twitter. |
 | **Perplexity** | Síntesis controlada con la Agent API, alternativa Sonar mediante OpenRouter, resultados en bruto de la Search API y Deep Research explícita. |
 | **DEV Community (dev.to)** | Artículos de desarrolladores y mejores comentarios mediante la API pública, sin clave. Actívalo con `--devto-tags`, `--search devto` o `INCLUDE_SOURCES=devto`. |
@@ -303,6 +310,7 @@ Estas plataformas no tienen ninguna relación entre sí. X no sabe lo que piensa
 | YouTube | `brew install yt-dlp` | Gratis |
 | Bluesky | Una contraseña de aplicación de bsky.app | Gratis |
 | TikTok + Instagram + Threads + Pinterest + LinkedIn + comentarios de YouTube | Una clave de ScrapeCreators | 10.000 llamadas gratis y luego pago por uso |
+| Threads | Sin clave de ScrapeCreators · [Chrome / Chromium + (Playwright / `uv`)](CONFIGURATION.md#threads-official-api) · `INCLUDE_SOURCES=threads` | threads.com |
 | LinkedIn (publicaciones y personas) + reseñas de Amazon (amazon.com) | Una clave de treg: la configuración inicial ofrece `treg login --github --source last30days` | Cobro por llamada del saldo de tu equipo en treg: unos 0,001-0,004 $ por búsqueda en LinkedIn, 0,0135 $ por búsqueda en Amazon, 0,00015 $ por lectura de reseñas |
 | TikTok (e Instagram, con cobertura limitada) sin clave | `yt-dlp`, que se usa cuando no hay clave de ScrapeCreators; menos resultados y sin comentarios | Gratis |
 | Xiaohongshu (RED) | Ten corriendo un plugin de navegador x-mcp con sesión iniciada o un servicio `xiaohongshu-mcp`, y activa la fuente con `--search xhs` por ejecución o con `INCLUDE_SOURCES=xiaohongshu` en `.env`; last30days prueba automáticamente `http://localhost:18060` y después `http://host.docker.internal:18060`, o usa `XIAOHONGSHU_API_BASE` para una URL propia | No hace falta clave de API de last30days; depende de tu servicio local de sesión de navegador |
@@ -394,7 +402,11 @@ Por defecto, la herramienta funciona completamente en tu máquina — ningún da
 
 **Almacenamiento local.** Con `LAST30DAYS_STORE=1`, los hallazgos se guardan en una base de datos SQLite local llamada `research.db` dentro del directorio de guardado efectivo (`--save-dir` tiene prioridad sobre `LAST30DAYS_MEMORY_DIR`). Si no se usa un directorio de guardado, la base de datos está en `~/.local/share/last30days/research.db`. Activar el almacenamiento no sube su base de datos a ningún servicio remoto. Consulta [CONFIGURATION.md](CONFIGURATION.md#--store-flag) para los detalles de retención e instrucciones de purga, incluido detener los procesos que usan la base de datos antes de borrarla.
 
+**Comprobación de estrella en GitHub.** Las ejecuciones interactivas elegibles llevan un contador local en `~/.config/last30days/star-prompt.json` desde la primera ejecución. En la 5.ª+ ejecución en 2+ días, si `gh` tiene sesión en una cuenta personal de `github.com`, el motor realiza una comprobación de solo lectura `GET /user/starred/mvanhorn/last30days-skill` (sin enviar temas ni datos) para omitir cuentas que ya dieron estrella; si no, muestra un enlace una sola vez. `--star-repo` solo se ejecuta tras confirmación explícita. Usa `LAST30DAYS_NO_STAR_PROMPT=1`, `DO_NOT_TRACK=1` o `--dismiss-star-prompt` para desactivarlo.
+
 ## Evolución de las estrellas
+
+Si `/last30days` te ahorró tiempo de investigación, <a href="https://github.com/mvanhorn/last30days-skill/stargazers">dale una estrella en GitHub</a> para que otros desarrolladores lo encuentren.
 
 <a href="https://github.com/mvanhorn/last30days-skill/stargazers">
   <picture>

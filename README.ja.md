@@ -10,6 +10,9 @@
   <a href="https://github.com/mvanhorn/last30days-skill">
     <img src="https://img.shields.io/badge/%231-Repository%20Of%20The%20Day-6f42c1?style=for-the-badge&logo=github&label=GITHUB%20TRENDING" alt="GitHub Trending #1 Repository Of The Day" />
   </a>
+  <a href="https://github.com/mvanhorn/last30days-skill/stargazers">
+    <img src="https://img.shields.io/github/stars/mvanhorn/last30days-skill?style=for-the-badge&logo=github&label=STARS&color=f59e0b" alt="GitHub Stars" />
+  </a>
   <br/>
   <a href="https://trendshift.io/repositories/21997" target="_blank">
     <img src="https://trendshift.io/api/badge/repositories/21997" alt="mvanhorn/last30days-skill | Trendshift" style="width: 250px; height: 55px;" width="250" height="55"/>
@@ -88,6 +91,10 @@ CEOと会うとして、直近30日間のツイートと YouTube の文字起こ
 | **Xiaohongshu(RED)** | 中国のライフスタイル・プロダクト・クリエイターのシグナル。ログイン済みの x-mcp ブラウザプラグイン、または `xiaohongshu-mcp` サービスがローカルで動いているときに、`--search xhs` で明示的に指定して使います。 |
 | **Juejin** | リリースされたばかりの話題を扱う中国の開発者記事。いいね・コメント・保存・閲覧数で順位付けします。`--search juejin` または `INCLUDE_SOURCES=juejin` で有効にします。無料で、API キーは不要です。 |
 | **V2EX** | 中国の開発者フォーラム。主要トピックのスレッドと返信を取得します。`--search v2ex` または `INCLUDE_SOURCES=v2ex` で有効にします。無料で、API キーは不要です。 |
+| **Bilibili** | 動画. API キー不要、任意で有効化 · `--search bilibili` / `INCLUDE_SOURCES=bilibili` |
+| **Douyin** | DuckDuckGo と Startpage で短い動画を検索. API キー不要、任意で有効化 · `--search douyin` / `INCLUDE_SOURCES=douyin` |
+| **Weibo** | 短文投稿. API キー不要、任意で有効化 · `--search weibo` / `INCLUDE_SOURCES=weibo` |
+| **Zhihu** | 質問、回答、記事. API キー不要、任意で有効化 · `--search zhihu` / `INCLUDE_SOURCES=zhihu` |
 | **Bluesky** | 分散型のソーシャル層。Twitter 以後の移住で生まれた AT Protocol の投稿です。 |
 | **Perplexity** | 制御された Agent API の統合、OpenRouter の Sonar フォールバック、Search API の生の結果、明示的な Deep Research。 |
 | **DEV Community (dev.to)** | 公開 API で開発者の記事とトップコメントを検索します。キーは不要です。`--devto-tags`、`--search devto`、または `INCLUDE_SOURCES=devto` で有効にします。 |
@@ -302,6 +309,7 @@ Reddit(コメント込み)、Hacker News、Polymarket、GitHub はすぐに使�
 | YouTube | `brew install yt-dlp` | 無料 |
 | Bluesky | bsky.app のアプリパスワード | 無料 |
 | TikTok + Instagram + Threads + Pinterest + LinkedIn + YouTube のコメント | ScrapeCreators のキー | 1万リクエストまで無料、以降は従量課金 |
+| Threads | ScrapeCreators キーなし · [Chrome / Chromium + (Playwright / `uv`)](CONFIGURATION.md#threads-official-api) · `INCLUDE_SOURCES=threads` | threads.com |
 | LinkedIn (投稿と人物) + Amazon レビュー (amazon.com) | treg のキー: 初回セットアップで `treg login --github --source last30days` を提案 | treg のチーム残高から呼び出しごとに請求: LinkedIn の検索 1 回約 $0.001-0.004、Amazon の検索 1 回 $0.0135、レビュー取得 1 回 $0.00015 |
 | キーなしの TikTok（Instagram は限定的） | `yt-dlp`。ScrapeCreators のキーがないときに使われます。取得件数は少なめで、コメントは取得しません | 無料 |
 | Xiaohongshu(RED) | ログイン済みの x-mcp ブラウザプラグインか `xiaohongshu-mcp` サービスを動かしたうえで、実行ごとに `--search xhs` を付けるか `.env` に `INCLUDE_SOURCES=xiaohongshu` を設定して有効化します。last30days は `http://localhost:18060`、次に `http://host.docker.internal:18060` の順に自動で接続を試し、独自のURLを使う場合は `XIAOHONGSHU_API_BASE` を指定します | last30days 側のAPIキーは不要。ローカルのブラウザセッションのサービス次第です |
@@ -393,7 +401,11 @@ PRの出し方は [CONTRIBUTING.md](CONTRIBUTING.md)、コミュニティの貢�
 
 **ローカルストレージ。** `LAST30DAYS_STORE=1` を設定すると、結果は使用する保存先ディレクトリ内の `research.db` というローカル SQLite データベースに保存されます（`--save-dir` は `LAST30DAYS_MEMORY_DIR` より優先されます）。保存先ディレクトリを使用しない場合、データベースは `~/.local/share/last30days/research.db` に保存されます。ストレージを有効にしても、そのデータベースがリモートサービスにアップロードされることはありません。保存期間と削除方法、および削除前にデータベースを使用するプロセスを停止する手順は [CONFIGURATION.md](CONFIGURATION.md#--store-flag) を参照してください。
 
+**GitHub スター確認。** 対象の対話実行は初回から `~/.config/last30days/star-prompt.json` にローカルカウンターを記録します。2日以上にわたり5回目以降の実行時、`gh` が個人の `github.com` アカウントにサインイン済みであれば、読み取り専用の `GET /user/starred/mvanhorn/last30days-skill` を1回確認し（トピックや調査データは送信しません）、スター済みアカウントをスキップします。未認証の場合はリンクを1回表示します。`--star-repo` は明示的な同意後にのみ実行されます。`LAST30DAYS_NO_STAR_PROMPT=1`、`DO_NOT_TRACK=1`、または `--dismiss-star-prompt` で無効化できます。
+
 ## スター数の推移
+
+`/last30days` で調査時間を短縮できたなら、<a href="https://github.com/mvanhorn/last30days-skill/stargazers">GitHub でスターを付けて</a>他の開発者にも広めてください。
 
 <a href="https://github.com/mvanhorn/last30days-skill/stargazers">
   <picture>
